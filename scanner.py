@@ -314,9 +314,13 @@ def generate_ai_comments_batch(api_key, items):
     return f"⚠️ AI 點評失敗（{' ｜ '.join(errors) if errors else '未知錯誤'}）"
 
 def generate_html(results, total_scanned, ai_status):
-    hk_time = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M HKT")
+    hk_now = datetime.now(timezone(timedelta(hours=8)))
+    hk_time = hk_now.strftime("%Y-%m-%d %H:%M HKT")
+    date_str = hk_now.strftime("%Y%m%d")
     cards_html = ""
     symbols = []
+    today_syms = []
+    recent_syms = []
 
     if not results:
         cards_html = "<p style='text-align:center;color:#9ca3af;margin-top:40px;'>近 3 日暫時未掃到符合條件嘅平均K線二段股。</p>"
@@ -325,6 +329,11 @@ def generate_html(results, total_scanned, ai_status):
             sym = item["symbol"]
             tv_sym = sym.replace("-", ".")
             symbols.append(tv_sym)
+            if "今日轉陽" in item.get("timing", ""):
+                today_syms.append(tv_sym)
+            else:
+                recent_syms.append(tv_sym)
+
             chg_color = "#22c55e" if item["chg_pct"] >= 0 else "#ef4444"
             comment_safe = html.escape(item["ai_comment"]) if item.get("ai_comment") else ""
             ai_box = f'<div class="ai-comment">🤖 <b>AI 點評：</b>{comment_safe}</div>' if comment_safe else ""
@@ -354,14 +363,85 @@ def generate_html(results, total_scanned, ai_status):
             </div>
             """
 
-    status_safe = html.escape(ai_status)
-    symbols_json = json.dumps(symbols)
+    all_csv = ",".join(symbols)
+    today_csv = ",".join(today_syms)
+    txt_parts = []
+    if today_syms:
+        txt_parts.append("###今日轉陽," + ",".join(today_syms))
+    if recent_syms:
+        txt_parts.append("###近2日轉陽," + ",".join(recent_syms))
+    tv_txt_content = ",".join(txt_parts)
+    tv_filename = f"TV_HA_Scan_{date_str}.txt"
 
-    script_js = """
+    tv_bar_html = ""
+    if results:
+        today_btn = (
+            f'<button class="tv-btn tv-btn-hot" onclick="copyTvList(tvTodayCsv, this)">🔥 只複製今日轉陽 ({len(today_syms)}隻)</button>'
+            if today_syms else ""
+        )
+        tv_bar_html = f"""
+        <div class="tv-bar">
+            <div class="tv-bar-title">⚡ TradingView 一鍵匯入清單（複製後喺 TV 觀察清單撳「+」貼上按 Enter 即加晒）</div>
+            <input class="tv-input" type="text" readonly value="{html.escape(all_csv)}" onclick="this.select()">
+            <div class="tv-actions">
+                <button class="tv-btn tv-btn-primary" onclick="copyTvList(tvAllCsv, this)">📋 複製全部 ({len(symbols)}隻)</button>
+                {today_btn}
+                <button class="tv-btn tv-btn-dl" onclick="downloadTvTxt()">⬇️ 下載 TV 匯入檔 (.txt)</button>
+            </div>
+        </div>
+        """
+
+    status_safe = html.escape(ai_status)
+
+    script_js = (
+        """
     const chartSymbols = __SYMBOLS_JSON__;
+    const tvAllCsv = __TV_ALL_JSON__;
+    const tvTodayCsv = __TV_TODAY_JSON__;
+    const tvTxtContent = __TV_TXT_JSON__;
+    const tvFileName = __TV_FILENAME_JSON__;
     const loadedCharts = new Set();
     const queue = [];
     let isProcessing = false;
+
+    function copyTvList(text, btn) {
+        if (!text) return;
+        const done = () => {
+            const orig = btn.innerText;
+            btn.innerText = "✅ 已複製！去 TV 貼上即可";
+            setTimeout(() => { btn.innerText = orig; }, 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+            fallbackCopy(text, done);
+        }
+    }
+
+    function fallbackCopy(text, cb) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        cb();
+    }
+
+    function downloadTvTxt() {
+        if (!tvTxtContent) return;
+        const blob = new Blob([tvTxtContent], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = tvFileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
 
     function renderOneChart(sym, force) {
         if (!force && loadedCharts.has(sym)) return;
@@ -428,7 +508,13 @@ def generate_html(results, total_scanned, ai_status):
             if (el) observer.observe(el);
         });
     });
-    """.replace("__SYMBOLS_JSON__", symbols_json)
+    """
+        .replace("__SYMBOLS_JSON__", json.dumps(symbols, ensure_ascii=False))
+        .replace("__TV_ALL_JSON__", json.dumps(all_csv, ensure_ascii=False))
+        .replace("__TV_TODAY_JSON__", json.dumps(today_csv, ensure_ascii=False))
+        .replace("__TV_TXT_JSON__", json.dumps(tv_txt_content, ensure_ascii=False))
+        .replace("__TV_FILENAME_JSON__", json.dumps(tv_filename, ensure_ascii=False))
+    )
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="zh-HK">
@@ -440,7 +526,18 @@ def generate_html(results, total_scanned, ai_status):
     <style>
         body {{ background:#0f172a; color:#f8fafc; font-family:-apple-system,BlinkMacSystemFont,sans-serif; margin:0; padding:16px; }}
         h1 {{ text-align:center; font-size:22px; margin-bottom:4px; }}
-        .sub {{ text-align:center; color:#94a3b8; font-size:13px; margin-bottom:20px; line-height:1.6; }}
+        .sub {{ text-align:center; color:#94a3b8; font-size:13px; margin-bottom:16px; line-height:1.6; }}
+        .tv-bar {{ background:#1e293b; border:1px solid #334155; border-radius:12px; padding:12px 14px; margin:0 auto 20px auto; max-width:900px; }}
+        .tv-bar-title {{ font-size:13px; color:#94a3b8; margin-bottom:8px; font-weight:600; }}
+        .tv-input {{ width:100%; box-sizing:border-box; background:#0f172a; color:#38bdf8; border:1px solid #334155; border-radius:8px; padding:8px 10px; font-family:monospace; font-size:13px; margin-bottom:10px; }}
+        .tv-actions {{ display:flex; flex-wrap:wrap; gap:8px; }}
+        .tv-btn {{ border:none; color:#fff; padding:7px 12px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; }}
+        .tv-btn-primary {{ background:#2563eb; }}
+        .tv-btn-primary:hover {{ background:#1d4ed8; }}
+        .tv-btn-hot {{ background:#7c3aed; }}
+        .tv-btn-hot:hover {{ background:#6d28d9; }}
+        .tv-btn-dl {{ background:#059669; }}
+        .tv-btn-dl:hover {{ background:#047857; }}
         .card {{ background:#1e293b; border-radius:12px; padding:14px; margin-bottom:18px; max-width:900px; margin-left:auto; margin-right:auto; }}
         .card-header {{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }}
         .rank {{ background:#3b82f6; color:#fff; padding:2px 8px; border-radius:6px; font-size:13px; margin-right:6px; }}
@@ -460,6 +557,7 @@ def generate_html(results, total_scanned, ai_status):
 <body>
     <h1>📈 平均K線「二段」每日掃描</h1>
     <div class="sub">最後更新：{hk_time} ｜ 已掃描 {total_scanned} 隻美股 ｜ 篩選出 {len(results)} 隻<br>{status_safe}</div>
+    {tv_bar_html}
     {cards_html}
     <script>{script_js}</script>
 </body>
