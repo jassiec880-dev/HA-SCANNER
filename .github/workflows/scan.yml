@@ -2,7 +2,9 @@ name: Daily Heikin Ashi 2nd Leg Scan
 
 on:
   schedule:
-    - cron: '30 21 * * 1-5'  # UTC 21:30 = 香港時間 05:30 (美股盤後)
+   - cron: '30 17 * * 1-5'  # UTC 17:30 = 香港時間 01:30 (美股盤中)
+    - cron: '30 19 * * 1-5'  # UTC 19:30 = 香港時間 03:30 (美股尾盤前)
+    - cron: '30 21 * * 1-5'  # UTC 21:30 = 香港時間 05:30 (美股收市後)
   workflow_dispatch:         # 支援隨時手動觸發
 
 permissions:
