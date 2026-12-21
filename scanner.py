@@ -31,15 +31,75 @@ FALLBACK_TICKERS = [
 ]
 
 def get_tickers():
+    from io import StringIO
     tickers = set(FALLBACK_TICKERS)
-    # 改用 GitHub 穩定數據源直接讀取標普 500 成分股
+    browser_headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Origin": "https://www.nasdaq.com",
+        "Referer": "https://www.nasdaq.com/",
+    }
+
+    # 1. 讀取標普 500 (S&P 500)
     sp500_url = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
     try:
         sp500 = pd.read_csv(sp500_url)
-        tickers.update(sp500["Symbol"].str.replace(".", "-", regex=False).tolist())
+        sp_list = sp500["Symbol"].dropna().astype(str).str.strip().str.upper().str.replace(".", "-", regex=False).tolist()
+        tickers.update(sp_list)
+        print(f"標普 500 載入: {len(sp_list)} 隻", flush=True)
     except Exception as e:
-        print(f"標普 500 清單讀取失敗: {e}")
-    return sorted(list(tickers))
+        print(f"標普 500 讀取失敗: {e}", flush=True)
+
+    # 2. 讀取納指 100 (Nasdaq-100 / NQ)：先試 Nasdaq API
+    nq_loaded = False
+    try:
+        nq_api = "https://api.nasdaq.com/api/quote/list-type/nasdaq100"
+        resp = requests.get(nq_api, headers=browser_headers, timeout=15)
+        resp.raise_for_status()
+        payload = resp.json()
+        data_node = payload.get("data") if isinstance(payload, dict) else None
+        if not isinstance(data_node, dict):
+            data_node = {}
+        inner_node = data_node.get("data") if isinstance(data_node.get("data"), dict) else {}
+        rows = inner_node.get("rows") or data_node.get("rows") or []
+        nq_list = [
+            str(r["symbol"]).strip().upper().replace(".", "-")
+            for r in rows
+            if isinstance(r, dict) and r.get("symbol")
+        ]
+        if len(nq_list) >= 90:
+            tickers.update(nq_list)
+            nq_loaded = True
+            print(f"納指 100 (Nasdaq API) 載入: {len(nq_list)} 隻", flush=True)
+        else:
+            print(f"納指 100 API 數量異常 ({len(nq_list)} 隻)，轉試後備來源", flush=True)
+    except Exception as e:
+        print(f"納指 100 API 讀取失敗: {e}，轉試後備來源", flush=True)
+
+    # 3. 後備來源：Wikipedia 自動搵納指 100 表格
+    if not nq_loaded:
+        try:
+            wiki_headers = {"User-Agent": "HA-Scanner/1.0 (https://github.com)"}
+            resp = requests.get("https://en.wikipedia.org/wiki/Nasdaq-100", headers=wiki_headers, timeout=15)
+            resp.raise_for_status()
+            tables = pd.read_html(StringIO(resp.text))
+            for tbl in tables:
+                col = next((c for c in ["Ticker", "Symbol"] if c in tbl.columns), None)
+                if col and 90 <= len(tbl) <= 115:
+                    nq_list = tbl[col].dropna().astype(str).str.strip().str.upper().str.replace(".", "-", regex=False).tolist()
+                    tickers.update(nq_list)
+                    nq_loaded = True
+                    print(f"納指 100 (Wikipedia) 載入: {len(nq_list)} 隻", flush=True)
+                    break
+            if not nq_loaded:
+                print("納指 100 Wikipedia 未搵到成分股表格", flush=True)
+        except Exception as e:
+            print(f"納指 100 Wikipedia 讀取失敗: {e}", flush=True)
+
+    clean_tickers = sorted([t for t in tickers if t and t.replace("-", "").isalpha()])
+    print(f"合併去重後準備掃描: {len(clean_tickers)} 隻", flush=True)
+    return clean_tickers
 
 def calc_heikin_ashi(df):
     ha = pd.DataFrame(index=df.index)
