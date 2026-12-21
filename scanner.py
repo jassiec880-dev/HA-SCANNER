@@ -1,5 +1,8 @@
 import os
-import time
+import re
+import json
+import html
+from io import StringIO
 import yfinance as yf
 import pandas as pd
 import numpy as np
@@ -16,7 +19,6 @@ MIN_PRICE = 10.0            # 股價至少 $10
 MIN_AVG_VOL = 1_000_000     # 20日平均成交量至少 100萬股
 MAX_AI_REVIEWS = 15         # 最多為頭 15 隻高分股生成 AI 點評
 
-# 內置熱門美股池（確保就算抓唔到 Wikipedia 都有足夠活躍股掃描）
 FALLBACK_TICKERS = [
     "AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL", "TSLA", "AVGO", "AMD", "NFLX",
     "PLTR", "APP", "RDDT", "HOOD", "SOFI", "RKLB", "ASTS", "LSCC", "SMCI", "ARM",
@@ -31,7 +33,6 @@ FALLBACK_TICKERS = [
 ]
 
 def get_tickers():
-    from io import StringIO
     tickers = set(FALLBACK_TICKERS)
     browser_headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -92,8 +93,6 @@ def get_tickers():
                     nq_loaded = True
                     print(f"納指 100 (Wikipedia) 載入: {len(nq_list)} 隻", flush=True)
                     break
-            if not nq_loaded:
-                print("納指 100 Wikipedia 未搵到成分股表格", flush=True)
         except Exception as e:
             print(f"納指 100 Wikipedia 讀取失敗: {e}", flush=True)
 
@@ -139,12 +138,10 @@ def check_second_leg(df):
     ha = calc_heikin_ashi(df)
     greens = ha["Is_Green"].values
 
-    # 檢查最近 LOOKBACK_DAYS 日內有冇出現「尋日陰、當日轉第一支陽」
     trigger_offset = None
     for offset in range(LOOKBACK_DAYS):
         pos = len(greens) - 1 - offset
         if pos >= 10 and greens[pos] and not greens[pos - 1]:
-            # 確保轉陽之後無再轉返陰
             if all(greens[pos:]):
                 trigger_offset = offset
                 break
@@ -154,7 +151,6 @@ def check_second_leg(df):
 
     trigger_idx = len(greens) - 1 - trigger_offset
 
-    # 往回數唞氣陰燭數量
     red_count = 0
     idx = trigger_idx - 1
     while idx >= 0 and not greens[idx]:
@@ -164,7 +160,6 @@ def check_second_leg(df):
     if not (1 <= red_count <= MAX_PULLBACK_BARS):
         return None
 
-    # 往回數第一段連陽數量
     first_leg_end = idx
     green_count = 0
     while idx >= 0 and greens[idx]:
@@ -213,29 +208,74 @@ def check_second_leg(df):
         "ai_comment": ""
     }
 
-def get_ai_comment(client, item):
-    prompt = f"""
-你係一位專業美股動量波段交易員，熟悉「平均K線二段突破」玩法。
-請根據以下數據，用香港廣東話寫一句精簡點評（35字以內，直接講形態靚唔靚、值唔值得留意、或者要小心啲乜）：
+def generate_ai_comments_batch(api_key, items):
+    """一次過為所有中選股生成廣東話點評，並自動適配 AQ. (Vertex) 同 AIza 密鑰"""
+    api_key = (api_key or "").strip()
+    if not api_key:
+        return "AI 未啟用（未偵測到 GEMINI_API_KEY）"
+    if not items:
+        return "AI 就緒"
 
-股票：{item['symbol']}（{item['timing']}）
-現價：${item['price']} (最新交易日 {item['chg_pct']:+.2f}%)
-第一段：連續 {item['leg1_bars']} 支平均K陽燭，升幅 +{item['leg1_gain']}%
-中段回調：{item['red_bars']} 支陰燭，回吐第一段升幅嘅 {item['retracement_pct']}%，成交量：{item['vol_shrink']}
-最新成交量：20日均量嘅 {item['vol_ratio_today']} 倍
-距離20天線：{item['dist_ma20']:+.1f}%
-"""
-    try:
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=prompt,
+    target_items = items[:MAX_AI_REVIEWS]
+    lines = []
+    for it in target_items:
+        lines.append(
+            f"- {it['symbol']} ({it['timing']}): 現價 ${it['price']} ({it['chg_pct']:+.2f}%), "
+            f"第一段 {it['leg1_bars']}連陽 +{it['leg1_gain']}%, "
+            f"回調 {it['red_bars']}陰 (回吐{it['retracement_pct']}%, {it['vol_shrink']}), "
+            f"量比 {it['vol_ratio_today']}x, 距20MA {it['dist_ma20']:+.1f}%"
         )
-        return response.text.strip().replace("\n", " ")
-    except Exception as e:
-        print(f"{item['symbol']} AI 點評失敗: {e}")
-        return ""
 
-def generate_html(results, total_scanned):
+    prompt = (
+        "你係一位專業美股動量波段交易員，熟悉「平均K線二段突破」玩法。\n"
+        "請針對以下每隻股票，用香港廣東話各寫一句精簡點評（每句 25–40 字，直接講形態靚唔靚、值唔值得留意、或者要小心啲乜）。\n"
+        "請只輸出純 JSON 物件，key 係股票代號，value 係廣東話點評，唔好加任何額外解釋或標記。範例：\n"
+        '{"CHTR": "第一段連陽勢頭強，縮量唞3日今日即轉陽，爆發力足值得盯實。"}\n\n'
+        "股票數據：\n" + "\n".join(lines)
+    )
+
+    # AQ. 開頭優先用 Vertex AI 模式，其他優先用 AI Studio 模式
+    if api_key.startswith("AQ."):
+        modes = [("Vertex", True), ("AIStudio", False)]
+    else:
+        modes = [("AIStudio", False), ("Vertex", True)]
+
+    models_to_try = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+    last_error = ""
+
+    for mode_name, use_vertex in modes:
+        for model_name in models_to_try:
+            try:
+                client = genai.Client(vertexai=True, api_key=api_key) if use_vertex else genai.Client(api_key=api_key)
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                )
+                raw_text = (response.text or "").strip()
+                match = re.search(r"\{[\s\S]*\}", raw_text)
+                if not match:
+                    raise ValueError("AI 回覆格式非 JSON")
+                parsed = json.loads(match.group(0))
+                parsed_upper = {str(k).upper().strip(): str(v).strip() for k, v in parsed.items()}
+
+                filled = 0
+                for it in target_items:
+                    sym = it["symbol"].upper()
+                    if sym in parsed_upper and parsed_upper[sym]:
+                        it["ai_comment"] = parsed_upper[sym].replace("\n", " ")
+                        filled += 1
+
+                if filled > 0:
+                    print(f"AI 點評成功 [{mode_name} / {model_name}]，已填寫 {filled} 隻", flush=True)
+                    return f"🤖 AI 點評已啟用 ({model_name})"
+            except Exception as e:
+                safe_err = str(e).replace(api_key, "***")
+                last_error = f"{mode_name}/{model_name}: {safe_err[:90]}"
+                print(f"嘗試失敗 -> {last_error}", flush=True)
+
+    return f"⚠️ AI 點評失敗（{last_error}）"
+
+def generate_html(results, total_scanned, ai_status):
     hk_time = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M HKT")
     cards_html = ""
 
@@ -245,7 +285,8 @@ def generate_html(results, total_scanned):
         for i, item in enumerate(results, 1):
             sym = item["symbol"]
             chg_color = "#22c55e" if item["chg_pct"] >= 0 else "#ef4444"
-            ai_box = f'<div class="ai-comment">🤖 <b>AI 點評：</b>{item["ai_comment"]}</div>' if item.get("ai_comment") else ""
+            comment_safe = html.escape(item["ai_comment"]) if item.get("ai_comment") else ""
+            ai_box = f'<div class="ai-comment">🤖 <b>AI 點評：</b>{comment_safe}</div>' if comment_safe else ""
 
             cards_html += f"""
             <div class="card">
@@ -285,7 +326,8 @@ def generate_html(results, total_scanned):
             </div>
             """
 
-    html = f"""<!DOCTYPE html>
+    status_safe = html.escape(ai_status)
+    html_doc = f"""<!DOCTYPE html>
 <html lang="zh-HK">
 <head>
     <meta charset="UTF-8">
@@ -295,7 +337,7 @@ def generate_html(results, total_scanned):
     <style>
         body {{ background:#0f172a; color:#f8fafc; font-family:-apple-system,BlinkMacSystemFont,sans-serif; margin:0; padding:16px; }}
         h1 {{ text-align:center; font-size:22px; margin-bottom:4px; }}
-        .sub {{ text-align:center; color:#94a3b8; font-size:13px; margin-bottom:20px; }}
+        .sub {{ text-align:center; color:#94a3b8; font-size:13px; margin-bottom:20px; line-height:1.6; }}
         .card {{ background:#1e293b; border-radius:12px; padding:14px; margin-bottom:18px; max-width:900px; margin-left:auto; margin-right:auto; }}
         .card-header {{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }}
         .rank {{ background:#3b82f6; color:#fff; padding:2px 8px; border-radius:6px; font-size:13px; margin-right:6px; }}
@@ -311,13 +353,13 @@ def generate_html(results, total_scanned):
 </head>
 <body>
     <h1>📈 平均K線「二段」每日掃描</h1>
-    <div class="sub">最後更新：{hk_time} ｜ 已掃描 {total_scanned} 隻美股 ｜ 篩選出 {len(results)} 隻</div>
+    <div class="sub">最後更新：{hk_time} ｜ 已掃描 {total_scanned} 隻美股 ｜ 篩選出 {len(results)} 隻<br>{status_safe}</div>
     {cards_html}
 </body>
 </html>"""
 
     with open("index.html", "w", encoding="utf-8") as f:
-        f.write(html)
+        f.write(html_doc)
 
 def main():
     tickers = get_tickers()
@@ -348,16 +390,11 @@ def main():
     results.sort(key=lambda x: x["score"], reverse=True)
     top_results = results[:25]
 
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if api_key and top_results:
-        print(f"正在為頭 {min(len(top_results), MAX_AI_REVIEWS)} 隻股生成 AI 點評...", flush=True)
-        client = genai.Client(api_key=api_key)
-        for item in top_results[:MAX_AI_REVIEWS]:
-            item["ai_comment"] = get_ai_comment(client, item)
-            time.sleep(2)
+    api_key = os.environ.get("GEMINI_API_KEY", "")
+    ai_status = generate_ai_comments_batch(api_key, top_results)
 
-    generate_html(top_results, valid_count)
-    print(f"掃描完成！有效股數 {valid_count} 隻，搵到 {len(results)} 隻，已更新 index.html", flush=True)
+    generate_html(top_results, valid_count, ai_status)
+    print(f"掃描完成！有效股數 {valid_count} 隻，搵到 {len(results)} 隻，狀態：{ai_status}", flush=True)
 
 if __name__ == "__main__":
     main()
