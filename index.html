@@ -14,51 +14,41 @@
         .rank { background:#3b82f6; color:#fff; padding:2px 8px; border-radius:6px; font-size:13px; margin-right:6px; }
         .ticker { font-size:20px; font-weight:700; margin-right:8px; }
         .price { font-size:16px; margin-right:4px; }
-        .badges { display:flex; flex-wrap:wrap; gap:6px; }
+        .badges { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
         .badge { background:#334155; padding:4px 8px; border-radius:6px; font-size:12px; color:#e2e8f0; }
         .badge.timing { background:#7c3aed; color:#fff; font-weight:bold; }
         .badge.score { background:#059669; color:#fff; font-weight:bold; }
+        .btn-sm { background:#1d4ed8; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:12px; cursor:pointer; text-decoration:none; }
+        .btn-sm:hover { background:#2563eb; }
         .ai-comment { background:#0f172a; border-left:3px solid #38bdf8; padding:8px 12px; border-radius:6px; font-size:14px; color:#e0f2fe; margin-bottom:12px; line-height:1.5; }
-        .chart-box { border-radius:8px; overflow:hidden; }
+        .chart-box { border-radius:8px; overflow:hidden; background:#0f172a; }
+        .chart-slot { height:360px; width:100%; background:#0f172a; color:#64748b; font-size:14px; text-align:center; line-height:360px; }
     </style>
 </head>
 <body>
     <h1>📈 平均K線「二段」每日掃描</h1>
-    <div class="sub">最後更新：2026-12-21 22:31 HKT ｜ 已掃描 521 隻美股 ｜ 篩選出 10 隻<br>🤖 AI 點評已啟用 (gemini-3.7-flash)</div>
+    <div class="sub">最後更新：2026-12-22 01:53 HKT ｜ 已掃描 521 隻美股 ｜ 篩選出 8 隻<br>🤖 AI 點評已啟用 (gemini-3.8-flash)</div>
     
             <div class="card">
                 <div class="card-header">
                     <div>
                         <span class="rank">#1</span>
                         <span class="ticker">CHTR</span>
-                        <span class="price">$183.91</span>
-                        <span style="color:#22c55e;font-weight:bold;">(+6.22%)</span>
+                        <span class="price">$178.48</span>
+                        <span style="color:#ef4444;font-weight:bold;">(-2.95%)</span>
                     </div>
                     <div class="badges">
-                        <span class="badge timing">今日轉陽 🔥</span>
+                        <span class="badge timing">1日前轉陽</span>
                         <span class="badge">第一段: 14連陽 (+40.3%)</span>
                         <span class="badge">回調: 3陰 (縮量唞氣 ✅)</span>
-                        <span class="badge score">評分 80.8</span>
+                        <span class="badge score">評分 70.8</span>
+                        <button class="btn-sm" onclick="renderOneChart('CHTR', true)">🔄 重載圖表</button>
+                        <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=CHTR" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>首段強勢回吐好淺，縮量洗完今日即轉陽，二段起步爆發力足，極具跟進價值。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>第一段爆發力極強，縮量微調後迅速轉陽，形態極靚值得緊貼跟進。</div>
                 <div class="chart-box">
-                    <div id="tv_CHTR" style="height:360px;"></div>
-                    <script type="text/javascript">
-                    new TradingView.widget({
-                        "autosize": true,
-                        "symbol": "CHTR",
-                        "interval": "D",
-                        "timezone": "America/New_York",
-                        "theme": "dark",
-                        "style": "8",
-                        "locale": "zh_TW",
-                        "hide_top_toolbar": true,
-                        "hide_legend": false,
-                        "studies": ["BB@tv-basicstudies"],
-                        "container_id": "tv_CHTR"
-                    });
-                    </script>
+                    <div id="tv_CHTR" data-sym="CHTR" class="chart-slot">圖表排隊載入中...</div>
                 </div>
             </div>
             
@@ -66,35 +56,22 @@
                 <div class="card-header">
                     <div>
                         <span class="rank">#2</span>
-                        <span class="ticker">FTNT</span>
-                        <span class="price">$189.82</span>
-                        <span style="color:#22c55e;font-weight:bold;">(+5.76%)</span>
+                        <span class="ticker">AXON</span>
+                        <span class="price">$458.24</span>
+                        <span style="color:#22c55e;font-weight:bold;">(+3.95%)</span>
                     </div>
                     <div class="badges">
                         <span class="badge timing">2日前轉陽</span>
-                        <span class="badge">第一段: 12連陽 (+41.7%)</span>
-                        <span class="badge">回調: 4陰 (縮量唞氣 ✅)</span>
-                        <span class="badge score">評分 70.6</span>
+                        <span class="badge">第一段: 8連陽 (+21.7%)</span>
+                        <span class="badge">回調: 2陰 (縮量唞氣 ✅)</span>
+                        <span class="badge score">評分 47.4</span>
+                        <button class="btn-sm" onclick="renderOneChart('AXON', true)">🔄 重載圖表</button>
+                        <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=AXON" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>兩日連陽爆大成交，二段走勢凌厲，但離均線偏遠，切忌盲目追高宜等回調。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>縮量回氣後再抽升，二段動力夠但離均線太遠，小心高位追貨被震。</div>
                 <div class="chart-box">
-                    <div id="tv_FTNT" style="height:360px;"></div>
-                    <script type="text/javascript">
-                    new TradingView.widget({
-                        "autosize": true,
-                        "symbol": "FTNT",
-                        "interval": "D",
-                        "timezone": "America/New_York",
-                        "theme": "dark",
-                        "style": "8",
-                        "locale": "zh_TW",
-                        "hide_top_toolbar": true,
-                        "hide_legend": false,
-                        "studies": ["BB@tv-basicstudies"],
-                        "container_id": "tv_FTNT"
-                    });
-                    </script>
+                    <div id="tv_AXON" data-sym="AXON" class="chart-slot">圖表排隊載入中...</div>
                 </div>
             </div>
             
@@ -102,35 +79,22 @@
                 <div class="card-header">
                     <div>
                         <span class="rank">#3</span>
-                        <span class="ticker">PANW</span>
-                        <span class="price">$487.45</span>
-                        <span style="color:#22c55e;font-weight:bold;">(+4.61%)</span>
+                        <span class="ticker">SHOP</span>
+                        <span class="price">$171.44</span>
+                        <span style="color:#22c55e;font-weight:bold;">(+3.46%)</span>
                     </div>
                     <div class="badges">
-                        <span class="badge timing">2日前轉陽</span>
-                        <span class="badge">第一段: 8連陽 (+42.1%)</span>
-                        <span class="badge">回調: 5陰 (縮量唞氣 ✅)</span>
-                        <span class="badge score">評分 68.6</span>
+                        <span class="badge timing">1日前轉陽</span>
+                        <span class="badge">第一段: 4連陽 (+15.7%)</span>
+                        <span class="badge">回調: 1陰 (縮量唞氣 ✅)</span>
+                        <span class="badge score">評分 38.8</span>
+                        <button class="btn-sm" onclick="renderOneChart('SHOP', true)">🔄 重載圖表</button>
+                        <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=SHOP" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>回調縮量且守得靚，轉陽兩日確認二段動力，形態健康，沿住均線順勢睇好。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>縮量單陰回吐近六成稍急，幸好快速復陽，動量仍在可小注順勢試。</div>
                 <div class="chart-box">
-                    <div id="tv_PANW" style="height:360px;"></div>
-                    <script type="text/javascript">
-                    new TradingView.widget({
-                        "autosize": true,
-                        "symbol": "PANW",
-                        "interval": "D",
-                        "timezone": "America/New_York",
-                        "theme": "dark",
-                        "style": "8",
-                        "locale": "zh_TW",
-                        "hide_top_toolbar": true,
-                        "hide_legend": false,
-                        "studies": ["BB@tv-basicstudies"],
-                        "container_id": "tv_PANW"
-                    });
-                    </script>
+                    <div id="tv_SHOP" data-sym="SHOP" class="chart-slot">圖表排隊載入中...</div>
                 </div>
             </div>
             
@@ -138,35 +102,22 @@
                 <div class="card-header">
                     <div>
                         <span class="rank">#4</span>
-                        <span class="ticker">AKAM</span>
-                        <span class="price">$119.17</span>
-                        <span style="color:#22c55e;font-weight:bold;">(+6.00%)</span>
+                        <span class="ticker">BIIB</span>
+                        <span class="price">$297.1</span>
+                        <span style="color:#ef4444;font-weight:bold;">(-0.55%)</span>
                     </div>
                     <div class="badges">
                         <span class="badge timing">2日前轉陽</span>
-                        <span class="badge">第一段: 9連陽 (+30.5%)</span>
-                        <span class="badge">回調: 4陰 (縮量唞氣 ✅)</span>
-                        <span class="badge score">評分 58.5</span>
+                        <span class="badge">第一段: 7連陽 (+13.5%)</span>
+                        <span class="badge">回調: 3陰 (縮量唞氣 ✅)</span>
+                        <span class="badge score">評分 38.0</span>
+                        <button class="btn-sm" onclick="renderOneChart('BIIB', true)">🔄 重載圖表</button>
+                        <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=BIIB" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>回吐三成半夠健康，轉陽後連推兩日重現動能，上方見前頂需提防獲利盤回吐。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>貼近月線縮量回調夠健康，轉陽後微跌整固，值博率高值得底位埋伏。</div>
                 <div class="chart-box">
-                    <div id="tv_AKAM" style="height:360px;"></div>
-                    <script type="text/javascript">
-                    new TradingView.widget({
-                        "autosize": true,
-                        "symbol": "AKAM",
-                        "interval": "D",
-                        "timezone": "America/New_York",
-                        "theme": "dark",
-                        "style": "8",
-                        "locale": "zh_TW",
-                        "hide_top_toolbar": true,
-                        "hide_legend": false,
-                        "studies": ["BB@tv-basicstudies"],
-                        "container_id": "tv_AKAM"
-                    });
-                    </script>
+                    <div id="tv_BIIB" data-sym="BIIB" class="chart-slot">圖表排隊載入中...</div>
                 </div>
             </div>
             
@@ -174,35 +125,22 @@
                 <div class="card-header">
                     <div>
                         <span class="rank">#5</span>
-                        <span class="ticker">SHOP</span>
-                        <span class="price">$165.71</span>
-                        <span style="color:#ef4444;font-weight:bold;">(-0.55%)</span>
+                        <span class="ticker">IBM</span>
+                        <span class="price">$283.05</span>
+                        <span style="color:#22c55e;font-weight:bold;">(+2.34%)</span>
                     </div>
                     <div class="badges">
-                        <span class="badge timing">今日轉陽 🔥</span>
-                        <span class="badge">第一段: 4連陽 (+15.7%)</span>
-                        <span class="badge">回調: 1陰 (縮量唞氣 ✅)</span>
-                        <span class="badge score">評分 48.8</span>
+                        <span class="badge timing">2日前轉陽</span>
+                        <span class="badge">第一段: 13連陽 (+26.7%)</span>
+                        <span class="badge">回調: 4陰 (正常量)</span>
+                        <span class="badge score">評分 37.8</span>
+                        <button class="btn-sm" onclick="renderOneChart('IBM', true)">🔄 重載圖表</button>
+                        <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=IBM" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>雖然今日轉陽但股價倒跌，單陰回吐近六成偏深，分歧幾大要小心假突破。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>前段升勢凌厲，回踩四成半後順利轉陽，結構扎實可等放量確認二段。</div>
                 <div class="chart-box">
-                    <div id="tv_SHOP" style="height:360px;"></div>
-                    <script type="text/javascript">
-                    new TradingView.widget({
-                        "autosize": true,
-                        "symbol": "SHOP",
-                        "interval": "D",
-                        "timezone": "America/New_York",
-                        "theme": "dark",
-                        "style": "8",
-                        "locale": "zh_TW",
-                        "hide_top_toolbar": true,
-                        "hide_legend": false,
-                        "studies": ["BB@tv-basicstudies"],
-                        "container_id": "tv_SHOP"
-                    });
-                    </script>
+                    <div id="tv_IBM" data-sym="IBM" class="chart-slot">圖表排隊載入中...</div>
                 </div>
             </div>
             
@@ -210,35 +148,22 @@
                 <div class="card-header">
                     <div>
                         <span class="rank">#6</span>
-                        <span class="ticker">AXON</span>
-                        <span class="price">$440.81</span>
-                        <span style="color:#22c55e;font-weight:bold;">(+6.32%)</span>
+                        <span class="ticker">LYV</span>
+                        <span class="price">$191.33</span>
+                        <span style="color:#22c55e;font-weight:bold;">(+0.40%)</span>
                     </div>
                     <div class="badges">
-                        <span class="badge timing">1日前轉陽</span>
-                        <span class="badge">第一段: 8連陽 (+21.7%)</span>
-                        <span class="badge">回調: 2陰 (縮量唞氣 ✅)</span>
-                        <span class="badge score">評分 47.4</span>
+                        <span class="badge timing">今日轉陽 🔥</span>
+                        <span class="badge">第一段: 15連陽 (+12.1%)</span>
+                        <span class="badge">回調: 4陰 (正常量)</span>
+                        <span class="badge score">評分 32.7</span>
+                        <button class="btn-sm" onclick="renderOneChart('LYV', true)">🔄 重載圖表</button>
+                        <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=LYV" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>縮量回洗兩日即爆量拉起，買盤意欲旺盛，惟離均線較遠隨時有日內震盪。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>今日剛好貼著均線轉陽，防守位清晰且回吐健康，風險低值得即時盯緊。</div>
                 <div class="chart-box">
-                    <div id="tv_AXON" style="height:360px;"></div>
-                    <script type="text/javascript">
-                    new TradingView.widget({
-                        "autosize": true,
-                        "symbol": "AXON",
-                        "interval": "D",
-                        "timezone": "America/New_York",
-                        "theme": "dark",
-                        "style": "8",
-                        "locale": "zh_TW",
-                        "hide_top_toolbar": true,
-                        "hide_legend": false,
-                        "studies": ["BB@tv-basicstudies"],
-                        "container_id": "tv_AXON"
-                    });
-                    </script>
+                    <div id="tv_LYV" data-sym="LYV" class="chart-slot">圖表排隊載入中...</div>
                 </div>
             </div>
             
@@ -246,35 +171,22 @@
                 <div class="card-header">
                     <div>
                         <span class="rank">#7</span>
-                        <span class="ticker">APP</span>
-                        <span class="price">$491.71</span>
-                        <span style="color:#22c55e;font-weight:bold;">(+9.25%)</span>
+                        <span class="ticker">FOX</span>
+                        <span class="price">$63.72</span>
+                        <span style="color:#22c55e;font-weight:bold;">(+4.20%)</span>
                     </div>
                     <div class="badges">
-                        <span class="badge timing">2日前轉陽</span>
-                        <span class="badge">第一段: 5連陽 (+18.8%)</span>
-                        <span class="badge">回調: 1陰 (縮量唞氣 ✅)</span>
-                        <span class="badge score">評分 44.7</span>
+                        <span class="badge timing">今日轉陽 🔥</span>
+                        <span class="badge">第一段: 13連陽 (+11.8%)</span>
+                        <span class="badge">回調: 5陰 (正常量)</span>
+                        <span class="badge score">評分 31.9</span>
+                        <button class="btn-sm" onclick="renderOneChart('FOX', true)">🔄 重載圖表</button>
+                        <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=FOX" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>大陽線爆量直衝極度強勢，二段加速中，短期超買嚴重，追入要嚴控止蝕。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>回調半數後今日強勢轉陽，帶起二段初段動量，位置適中值得順勢跟進。</div>
                 <div class="chart-box">
-                    <div id="tv_APP" style="height:360px;"></div>
-                    <script type="text/javascript">
-                    new TradingView.widget({
-                        "autosize": true,
-                        "symbol": "APP",
-                        "interval": "D",
-                        "timezone": "America/New_York",
-                        "theme": "dark",
-                        "style": "8",
-                        "locale": "zh_TW",
-                        "hide_top_toolbar": true,
-                        "hide_legend": false,
-                        "studies": ["BB@tv-basicstudies"],
-                        "container_id": "tv_APP"
-                    });
-                    </script>
+                    <div id="tv_FOX" data-sym="FOX" class="chart-slot">圖表排隊載入中...</div>
                 </div>
             </div>
             
@@ -282,109 +194,96 @@
                 <div class="card-header">
                     <div>
                         <span class="rank">#8</span>
-                        <span class="ticker">BIIB</span>
-                        <span class="price">$298.74</span>
-                        <span style="color:#22c55e;font-weight:bold;">(+0.75%)</span>
-                    </div>
-                    <div class="badges">
-                        <span class="badge timing">1日前轉陽</span>
-                        <span class="badge">第一段: 7連陽 (+13.5%)</span>
-                        <span class="badge">回調: 3陰 (縮量唞氣 ✅)</span>
-                        <span class="badge score">評分 38.0</span>
-                    </div>
-                </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>貼近均線起步夠安全，縮量回吐後轉陽，惟升勢較慢，適合防守型逢低吸納。</div>
-                <div class="chart-box">
-                    <div id="tv_BIIB" style="height:360px;"></div>
-                    <script type="text/javascript">
-                    new TradingView.widget({
-                        "autosize": true,
-                        "symbol": "BIIB",
-                        "interval": "D",
-                        "timezone": "America/New_York",
-                        "theme": "dark",
-                        "style": "8",
-                        "locale": "zh_TW",
-                        "hide_top_toolbar": true,
-                        "hide_legend": false,
-                        "studies": ["BB@tv-basicstudies"],
-                        "container_id": "tv_BIIB"
-                    });
-                    </script>
-                </div>
-            </div>
-            
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <span class="rank">#9</span>
-                        <span class="ticker">IBM</span>
-                        <span class="price">$276.58</span>
-                        <span style="color:#22c55e;font-weight:bold;">(+2.13%)</span>
-                    </div>
-                    <div class="badges">
-                        <span class="badge timing">1日前轉陽</span>
-                        <span class="badge">第一段: 13連陽 (+26.7%)</span>
-                        <span class="badge">回調: 4陰 (正常量)</span>
-                        <span class="badge score">評分 37.8</span>
-                    </div>
-                </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>首段底子厚，回調正常未見恐慌，放量轉陽且離均線近，盈虧比極靚值得睇。</div>
-                <div class="chart-box">
-                    <div id="tv_IBM" style="height:360px;"></div>
-                    <script type="text/javascript">
-                    new TradingView.widget({
-                        "autosize": true,
-                        "symbol": "IBM",
-                        "interval": "D",
-                        "timezone": "America/New_York",
-                        "theme": "dark",
-                        "style": "8",
-                        "locale": "zh_TW",
-                        "hide_top_toolbar": true,
-                        "hide_legend": false,
-                        "studies": ["BB@tv-basicstudies"],
-                        "container_id": "tv_IBM"
-                    });
-                    </script>
-                </div>
-            </div>
-            
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <span class="rank">#10</span>
                         <span class="ticker">HWM</span>
-                        <span class="price">$240.38</span>
-                        <span style="color:#ef4444;font-weight:bold;">(-0.22%)</span>
+                        <span class="price">$245.24</span>
+                        <span style="color:#22c55e;font-weight:bold;">(+2.02%)</span>
                     </div>
                     <div class="badges">
-                        <span class="badge timing">1日前轉陽</span>
+                        <span class="badge timing">2日前轉陽</span>
                         <span class="badge">第一段: 3連陽 (+6.7%)</span>
                         <span class="badge">回調: 1陰 (縮量唞氣 ✅)</span>
                         <span class="badge score">評分 30.4</span>
+                        <button class="btn-sm" onclick="renderOneChart('HWM', true)">🔄 重載圖表</button>
+                        <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=HWM" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>第一段動能唔算突出，轉陽後乏力收跌，買盤信心未足，建議先觀望唔好急。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>第一段陽線太短爆發力偏弱，雖然縮量轉陽，但值博率同動量相對一般。</div>
                 <div class="chart-box">
-                    <div id="tv_HWM" style="height:360px;"></div>
-                    <script type="text/javascript">
-                    new TradingView.widget({
-                        "autosize": true,
-                        "symbol": "HWM",
-                        "interval": "D",
-                        "timezone": "America/New_York",
-                        "theme": "dark",
-                        "style": "8",
-                        "locale": "zh_TW",
-                        "hide_top_toolbar": true,
-                        "hide_legend": false,
-                        "studies": ["BB@tv-basicstudies"],
-                        "container_id": "tv_HWM"
-                    });
-                    </script>
+                    <div id="tv_HWM" data-sym="HWM" class="chart-slot">圖表排隊載入中...</div>
                 </div>
             </div>
             
+    <script>
+    const chartSymbols = ["CHTR", "AXON", "SHOP", "BIIB", "IBM", "LYV", "FOX", "HWM"];
+    const loadedCharts = new Set();
+    const queue = [];
+    let isProcessing = false;
+
+    function renderOneChart(sym, force) {
+        if (!force && loadedCharts.has(sym)) return;
+        const container = document.getElementById("tv_" + sym);
+        if (!container) return;
+        if (typeof TradingView === "undefined") {
+            container.style.lineHeight = "normal";
+            container.innerHTML = "<div style='padding:150px 16px;text-align:center;color:#f87171;'>⚠️ 連唔到 TradingView（請檢查網絡／VPN，或撳右上角直接喺 TradingView 睇圖）</div>";
+            return;
+        }
+        loadedCharts.add(sym);
+        container.style.lineHeight = "normal";
+        container.style.textAlign = "left";
+        container.innerHTML = "";
+        new TradingView.widget({
+            "autosize": true,
+            "symbol": sym,
+            "interval": "D",
+            "timezone": "America/New_York",
+            "theme": "dark",
+            "style": "8",
+            "locale": "zh_TW",
+            "hide_top_toolbar": true,
+            "hide_legend": false,
+            "studies": ["BB@tv-basicstudies"],
+            "container_id": "tv_" + sym
+        });
+    }
+
+    function processQueue() {
+        if (isProcessing || queue.length === 0) return;
+        isProcessing = true;
+        const sym = queue.shift();
+        renderOneChart(sym, false);
+        setTimeout(() => {
+            isProcessing = false;
+            processQueue();
+        }, 600);
+    }
+
+    function enqueueChart(sym) {
+        if (loadedCharts.has(sym) || queue.includes(sym)) return;
+        queue.push(sym);
+        processQueue();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+        if (!("IntersectionObserver" in window)) {
+            chartSymbols.forEach((sym) => enqueueChart(sym));
+            return;
+        }
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    const sym = entry.target.getAttribute("data-sym");
+                    enqueueChart(sym);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { rootMargin: "250px 0px" });
+
+        chartSymbols.forEach((sym) => {
+            const el = document.getElementById("tv_" + sym);
+            if (el) observer.observe(el);
+        });
+    });
+    </script>
 </body>
 </html>
