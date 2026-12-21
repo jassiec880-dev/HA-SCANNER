@@ -209,7 +209,7 @@ def check_second_leg(df):
     }
 
 def generate_ai_comments_batch(api_key, items):
-    """一次過為所有中選股生成廣東話點評，並自動適配 AQ. (Vertex) 同 AIza 密鑰"""
+    """自動向 Google 查詢目前可用嘅最新 Gemini 模型，一次過生成廣東話點評"""
     api_key = (api_key or "").strip()
     if not api_key:
         return "AI 未啟用（未偵測到 GEMINI_API_KEY）"
@@ -234,19 +234,55 @@ def generate_ai_comments_batch(api_key, items):
         "股票數據：\n" + "\n".join(lines)
     )
 
-    # AQ. 開頭優先用 Vertex AI 模式，其他優先用 AI Studio 模式
-    if api_key.startswith("AQ."):
-        modes = [("Vertex", True), ("AIStudio", False)]
-    else:
-        modes = [("AIStudio", False), ("Vertex", True)]
-
-    models_to_try = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
-    last_error = ""
+    modes = [("AIStudio", False), ("Vertex", True)]
+    fallback_models = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash-lite"]
+    exclude_keywords = ("embedding", "imagen", "veo", "tts", "audio", "image", "aqa", "robotics", "computer-use", "deep-research", "vision", "live", "native")
+    errors = []
 
     for mode_name, use_vertex in modes:
-        for model_name in models_to_try:
+        try:
+            client = genai.Client(vertexai=True, api_key=api_key) if use_vertex else genai.Client(api_key=api_key)
+        except Exception as e:
+            errors.append(f"{mode_name}初始化失敗: {str(e)[:60]}")
+            continue
+
+        # 動態向 Google 查詢現時真正可用嘅模型清單
+        dynamic_models = []
+        try:
+            for m in client.models.list():
+                raw_name = getattr(m, "name", "") or ""
+                short_name = raw_name.replace("models/", "").strip()
+                lower_name = short_name.lower()
+                if "gemini" not in lower_name or any(k in lower_name for k in exclude_keywords):
+                    continue
+                actions = getattr(m, "supported_actions", None) or getattr(m, "supported_generation_methods", None) or []
+                if actions and not any("generatecontent" in str(a).lower() for a in actions):
+                    continue
+                dynamic_models.append(short_name)
+        except Exception as e:
+            print(f"[{mode_name}] 查詢模型清單跳過: {e}", flush=True)
+
+        # 優先排序：Flash 最新版 > 其他正式版 > 預覽版
+        def model_priority(name):
+            n = name.lower()
+            is_flash = 0 if "flash" in n else 1
+            is_latest = 0 if "latest" in n else 1
+            is_exp = 1 if ("exp" in n or "preview" in n) else 0
+            is_lite = 1 if "lite" in n else 0
+            ver_match = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
+            ver = -float(ver_match.group(1)) if ver_match else 0.0
+            return (is_flash, is_latest, is_exp, ver, is_lite, n)
+
+        dynamic_models = sorted(set(dynamic_models), key=model_priority)
+        candidates = []
+        for m in dynamic_models + fallback_models:
+            if m not in candidates:
+                candidates.append(m)
+
+        print(f"[{mode_name}] 候選模型: {candidates[:8]}", flush=True)
+
+        for model_name in candidates[:8]:
             try:
-                client = genai.Client(vertexai=True, api_key=api_key) if use_vertex else genai.Client(api_key=api_key)
                 response = client.models.generate_content(
                     model=model_name,
                     contents=prompt,
@@ -270,10 +306,12 @@ def generate_ai_comments_batch(api_key, items):
                     return f"🤖 AI 點評已啟用 ({model_name})"
             except Exception as e:
                 safe_err = str(e).replace(api_key, "***")
-                last_error = f"{mode_name}/{model_name}: {safe_err[:90]}"
-                print(f"嘗試失敗 -> {last_error}", flush=True)
+                short_err = f"{mode_name}/{model_name}: {safe_err[:80]}"
+                print(f"嘗試失敗 -> {short_err}", flush=True)
+                if len(errors) < 2:
+                    errors.append(short_err)
 
-    return f"⚠️ AI 點評失敗（{last_error}）"
+    return f"⚠️ AI 點評失敗（{' ｜ '.join(errors) if errors else '未知錯誤'}）"
 
 def generate_html(results, total_scanned, ai_status):
     hk_time = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M HKT")
