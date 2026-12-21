@@ -16,6 +16,7 @@
         .price { font-size:16px; margin-right:4px; }
         .badges { display:flex; flex-wrap:wrap; gap:6px; }
         .badge { background:#334155; padding:4px 8px; border-radius:6px; font-size:12px; color:#e2e8f0; }
+        .badge.timing { background:#7c3aed; color:#fff; font-weight:bold; }
         .badge.score { background:#059669; color:#fff; font-weight:bold; }
         .ai-comment { background:#0f172a; border-left:3px solid #38bdf8; padding:8px 12px; border-radius:6px; font-size:14px; color:#e0f2fe; margin-bottom:12px; line-height:1.5; }
         .chart-box { border-radius:8px; overflow:hidden; }
@@ -23,7 +24,115 @@
 </head>
 <body>
     <h1>📈 平均K線「二段」每日掃描</h1>
-    <div class="sub">最後更新：2026-12-21 16:02 HKT ｜ 共篩選出 0 隻</div>
-    <p style='text-align:center;color:#9ca3af;margin-top:40px;'>今日暫時未掃到符合條件嘅平均K線二段股。</p>
+    <div class="sub">最後更新：2026-12-21 21:47 HKT ｜ 已掃描 99 隻美股 ｜ 篩選出 3 隻</div>
+    
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="rank">#1</span>
+                        <span class="ticker">PANW</span>
+                        <span class="price">$487.45</span>
+                        <span style="color:#22c55e;font-weight:bold;">(+4.61%)</span>
+                    </div>
+                    <div class="badges">
+                        <span class="badge timing">2日前轉陽</span>
+                        <span class="badge">第一段: 8連陽 (+42.1%)</span>
+                        <span class="badge">回調: 5陰 (縮量唞氣 ✅)</span>
+                        <span class="badge score">評分 68.6</span>
+                    </div>
+                </div>
+                
+                <div class="chart-box">
+                    <div id="tv_PANW" style="height:360px;"></div>
+                    <script type="text/javascript">
+                    new TradingView.widget({
+                        "autosize": true,
+                        "symbol": "PANW",
+                        "interval": "D",
+                        "timezone": "America/New_York",
+                        "theme": "dark",
+                        "style": "8",
+                        "locale": "zh_TW",
+                        "hide_top_toolbar": true,
+                        "hide_legend": false,
+                        "studies": ["BB@tv-basicstudies"],
+                        "container_id": "tv_PANW"
+                    });
+                    </script>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="rank">#2</span>
+                        <span class="ticker">SHOP</span>
+                        <span class="price">$165.71</span>
+                        <span style="color:#ef4444;font-weight:bold;">(-0.55%)</span>
+                    </div>
+                    <div class="badges">
+                        <span class="badge timing">今日轉陽 🔥</span>
+                        <span class="badge">第一段: 4連陽 (+15.7%)</span>
+                        <span class="badge">回調: 1陰 (縮量唞氣 ✅)</span>
+                        <span class="badge score">評分 48.8</span>
+                    </div>
+                </div>
+                
+                <div class="chart-box">
+                    <div id="tv_SHOP" style="height:360px;"></div>
+                    <script type="text/javascript">
+                    new TradingView.widget({
+                        "autosize": true,
+                        "symbol": "SHOP",
+                        "interval": "D",
+                        "timezone": "America/New_York",
+                        "theme": "dark",
+                        "style": "8",
+                        "locale": "zh_TW",
+                        "hide_top_toolbar": true,
+                        "hide_legend": false,
+                        "studies": ["BB@tv-basicstudies"],
+                        "container_id": "tv_SHOP"
+                    });
+                    </script>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="rank">#3</span>
+                        <span class="ticker">APP</span>
+                        <span class="price">$491.71</span>
+                        <span style="color:#22c55e;font-weight:bold;">(+9.25%)</span>
+                    </div>
+                    <div class="badges">
+                        <span class="badge timing">2日前轉陽</span>
+                        <span class="badge">第一段: 5連陽 (+18.8%)</span>
+                        <span class="badge">回調: 1陰 (縮量唞氣 ✅)</span>
+                        <span class="badge score">評分 44.7</span>
+                    </div>
+                </div>
+                
+                <div class="chart-box">
+                    <div id="tv_APP" style="height:360px;"></div>
+                    <script type="text/javascript">
+                    new TradingView.widget({
+                        "autosize": true,
+                        "symbol": "APP",
+                        "interval": "D",
+                        "timezone": "America/New_York",
+                        "theme": "dark",
+                        "style": "8",
+                        "locale": "zh_TW",
+                        "hide_top_toolbar": true,
+                        "hide_legend": false,
+                        "studies": ["BB@tv-basicstudies"],
+                        "container_id": "tv_APP"
+                    });
+                    </script>
+                </div>
+            </div>
+            
 </body>
 </html>
