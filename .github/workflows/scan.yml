@@ -24,6 +24,8 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run Scanner
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scanner.py
 
       - name: Commit & Push updated webpage
