@@ -8,9 +8,9 @@ from datetime import datetime, timezone, timedelta
 from google import genai
 
 # ================= 參數設定 =================
-MIN_FIRST_LEG_BARS = 4      # 第一段至少連續幾支平均K陽燭
-MIN_FIRST_LEG_GAIN = 0.08   # 第一段升幅至少 8%
-MAX_PULLBACK_BARS = 4       # 唞氣陰燭最多幾支 (1至4支)
+MIN_FIRST_LEG_BARS = 3      # 第一段至少連續幾支平均K陽燭
+MIN_FIRST_LEG_GAIN = 0.04   # 第一段升幅至少 4%
+MAX_PULLBACK_BARS = 5       # 唞氣陰燭最多幾支 (1至5支)
 MIN_PRICE = 10.0            # 股價至少 $10
 MIN_AVG_VOL = 1_000_000     # 20日平均成交量至少 100萬股
 MAX_AI_REVIEWS = 15         # 最多為頭 15 隻高分股生成 AI 點評
