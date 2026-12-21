@@ -32,13 +32,13 @@ FALLBACK_TICKERS = [
 
 def get_tickers():
     tickers = set(FALLBACK_TICKERS)
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+    # 改用 GitHub 穩定數據源直接讀取標普 500 成分股
+    sp500_url = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
     try:
-        resp = requests.get("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", headers=headers, timeout=10)
-        sp500 = pd.read_html(resp.text)[0]
+        sp500 = pd.read_csv(sp500_url)
         tickers.update(sp500["Symbol"].str.replace(".", "-", regex=False).tolist())
     except Exception as e:
-        print(f"Wikipedia S&P 500 抓取跳過: {e}")
+        print(f"標普 500 清單讀取失敗: {e}")
     return sorted(list(tickers))
 
 def calc_heikin_ashi(df):
