@@ -316,12 +316,15 @@ def generate_ai_comments_batch(api_key, items):
 def generate_html(results, total_scanned, ai_status):
     hk_time = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M HKT")
     cards_html = ""
+    symbols = []
 
     if not results:
         cards_html = "<p style='text-align:center;color:#9ca3af;margin-top:40px;'>近 3 日暫時未掃到符合條件嘅平均K線二段股。</p>"
     else:
         for i, item in enumerate(results, 1):
             sym = item["symbol"]
+            tv_sym = sym.replace("-", ".")
+            symbols.append(tv_sym)
             chg_color = "#22c55e" if item["chg_pct"] >= 0 else "#ef4444"
             comment_safe = html.escape(item["ai_comment"]) if item.get("ai_comment") else ""
             ai_box = f'<div class="ai-comment">🤖 <b>AI 點評：</b>{comment_safe}</div>' if comment_safe else ""
@@ -340,31 +343,93 @@ def generate_html(results, total_scanned, ai_status):
                         <span class="badge">第一段: {item['leg1_bars']}連陽 (+{item['leg1_gain']}%)</span>
                         <span class="badge">回調: {item['red_bars']}陰 ({item['vol_shrink']})</span>
                         <span class="badge score">評分 {item['score']}</span>
+                        <button class="btn-sm" onclick="renderOneChart('{tv_sym}', true)">🔄 重載圖表</button>
+                        <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol={tv_sym}" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
                 {ai_box}
                 <div class="chart-box">
-                    <div id="tv_{sym}" style="height:360px;"></div>
-                    <script type="text/javascript">
-                    new TradingView.widget({{
-                        "autosize": true,
-                        "symbol": "{sym}",
-                        "interval": "D",
-                        "timezone": "America/New_York",
-                        "theme": "dark",
-                        "style": "8",
-                        "locale": "zh_TW",
-                        "hide_top_toolbar": true,
-                        "hide_legend": false,
-                        "studies": ["BB@tv-basicstudies"],
-                        "container_id": "tv_{sym}"
-                    }});
-                    </script>
+                    <div id="tv_{tv_sym}" data-sym="{tv_sym}" class="chart-slot">圖表排隊載入中...</div>
                 </div>
             </div>
             """
 
     status_safe = html.escape(ai_status)
+    symbols_json = json.dumps(symbols)
+
+    script_js = """
+    const chartSymbols = __SYMBOLS_JSON__;
+    const loadedCharts = new Set();
+    const queue = [];
+    let isProcessing = false;
+
+    function renderOneChart(sym, force) {
+        if (!force && loadedCharts.has(sym)) return;
+        const container = document.getElementById("tv_" + sym);
+        if (!container) return;
+        if (typeof TradingView === "undefined") {
+            container.style.lineHeight = "normal";
+            container.innerHTML = "<div style='padding:150px 16px;text-align:center;color:#f87171;'>⚠️ 連唔到 TradingView（請檢查網絡／VPN，或撳右上角直接喺 TradingView 睇圖）</div>";
+            return;
+        }
+        loadedCharts.add(sym);
+        container.style.lineHeight = "normal";
+        container.style.textAlign = "left";
+        container.innerHTML = "";
+        new TradingView.widget({
+            "autosize": true,
+            "symbol": sym,
+            "interval": "D",
+            "timezone": "America/New_York",
+            "theme": "dark",
+            "style": "8",
+            "locale": "zh_TW",
+            "hide_top_toolbar": true,
+            "hide_legend": false,
+            "studies": ["BB@tv-basicstudies"],
+            "container_id": "tv_" + sym
+        });
+    }
+
+    function processQueue() {
+        if (isProcessing || queue.length === 0) return;
+        isProcessing = true;
+        const sym = queue.shift();
+        renderOneChart(sym, false);
+        setTimeout(() => {
+            isProcessing = false;
+            processQueue();
+        }, 600);
+    }
+
+    function enqueueChart(sym) {
+        if (loadedCharts.has(sym) || queue.includes(sym)) return;
+        queue.push(sym);
+        processQueue();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+        if (!("IntersectionObserver" in window)) {
+            chartSymbols.forEach((sym) => enqueueChart(sym));
+            return;
+        }
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    const sym = entry.target.getAttribute("data-sym");
+                    enqueueChart(sym);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { rootMargin: "250px 0px" });
+
+        chartSymbols.forEach((sym) => {
+            const el = document.getElementById("tv_" + sym);
+            if (el) observer.observe(el);
+        });
+    });
+    """.replace("__SYMBOLS_JSON__", symbols_json)
+
     html_doc = f"""<!DOCTYPE html>
 <html lang="zh-HK">
 <head>
@@ -381,18 +446,22 @@ def generate_html(results, total_scanned, ai_status):
         .rank {{ background:#3b82f6; color:#fff; padding:2px 8px; border-radius:6px; font-size:13px; margin-right:6px; }}
         .ticker {{ font-size:20px; font-weight:700; margin-right:8px; }}
         .price {{ font-size:16px; margin-right:4px; }}
-        .badges {{ display:flex; flex-wrap:wrap; gap:6px; }}
+        .badges {{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }}
         .badge {{ background:#334155; padding:4px 8px; border-radius:6px; font-size:12px; color:#e2e8f0; }}
         .badge.timing {{ background:#7c3aed; color:#fff; font-weight:bold; }}
         .badge.score {{ background:#059669; color:#fff; font-weight:bold; }}
+        .btn-sm {{ background:#1d4ed8; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:12px; cursor:pointer; text-decoration:none; }}
+        .btn-sm:hover {{ background:#2563eb; }}
         .ai-comment {{ background:#0f172a; border-left:3px solid #38bdf8; padding:8px 12px; border-radius:6px; font-size:14px; color:#e0f2fe; margin-bottom:12px; line-height:1.5; }}
-        .chart-box {{ border-radius:8px; overflow:hidden; }}
+        .chart-box {{ border-radius:8px; overflow:hidden; background:#0f172a; }}
+        .chart-slot {{ height:360px; width:100%; background:#0f172a; color:#64748b; font-size:14px; text-align:center; line-height:360px; }}
     </style>
 </head>
 <body>
     <h1>📈 平均K線「二段」每日掃描</h1>
     <div class="sub">最後更新：{hk_time} ｜ 已掃描 {total_scanned} 隻美股 ｜ 篩選出 {len(results)} 隻<br>{status_safe}</div>
     {cards_html}
+    <script>{script_js}</script>
 </body>
 </html>"""
 
