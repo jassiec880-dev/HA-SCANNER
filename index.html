@@ -38,13 +38,13 @@
 </head>
 <body>
     <h1>📈 平均K線「二段」每日掃描</h1>
-    <div class="sub">最後更新：2027-01-01 04:09 HKT ｜ 已掃描 521 隻美股 ｜ 篩選出 10 隻<br>🤖 AI 點評已啟用 (gemini-3.8-flash)</div>
+    <div class="sub">最後更新：2027-01-01 06:05 HKT ｜ 已掃描 521 隻美股 ｜ 篩選出 11 隻<br>🤖 AI 點評已啟用 (gemini-3.6-flash)</div>
     
         <div class="tv-bar">
             <div class="tv-bar-title">⚡ TradingView 一鍵匯入清單（複製後喺 TV 觀察清單撳「+」貼上按 Enter 即加晒）</div>
-            <input class="tv-input" type="text" readonly value="TSLA,NTAP,OXY,PLTR,DDOG,FANG,CHRW,AKAM,MDB,ABT" onclick="this.select()">
+            <input class="tv-input" type="text" readonly value="TSLA,NTAP,OXY,PLTR,DDOG,FANG,CHRW,AKAM,LHX,MDB,ABT" onclick="this.select()">
             <div class="tv-actions">
-                <button class="tv-btn tv-btn-primary" onclick="copyTvList(tvAllCsv, this)">📋 複製全部 (10隻)</button>
+                <button class="tv-btn tv-btn-primary" onclick="copyTvList(tvAllCsv, this)">📋 複製全部 (11隻)</button>
                 <button class="tv-btn tv-btn-hot" onclick="copyTvList(tvTodayCsv, this)">🔥 只複製今日轉陽 (4隻)</button>
                 <button class="tv-btn tv-btn-dl" onclick="downloadTvTxt()">⬇️ 下載 TV 匯入檔 (.txt)</button>
             </div>
@@ -56,8 +56,8 @@
                     <div>
                         <span class="rank">#1</span>
                         <span class="ticker">TSLA</span>
-                        <span class="price">$389.24</span>
-                        <span style="color:#22c55e;font-weight:bold;">(+0.44%)</span>
+                        <span class="price">$389.99</span>
+                        <span style="color:#22c55e;font-weight:bold;">(+0.63%)</span>
                     </div>
                     <div class="badges">
                         <span class="badge timing">今日轉陽 🔥</span>
@@ -68,7 +68,7 @@
                         <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=TSLA" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>縮量唞氣三日守穩均線，今日轉陽起第二段，形態極靚值得跟進。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>9連陽底子極好，縮量唞氣3日今日即刻轉陽，貼近20MA位值得盯實。</div>
                 <div class="chart-box">
                     <div id="tv_TSLA" data-sym="TSLA" class="chart-slot">圖表排隊載入中...</div>
                 </div>
@@ -79,8 +79,8 @@
                     <div>
                         <span class="rank">#2</span>
                         <span class="ticker">NTAP</span>
-                        <span class="price">$201.44</span>
-                        <span style="color:#ef4444;font-weight:bold;">(-2.24%)</span>
+                        <span class="price">$202.35</span>
+                        <span style="color:#ef4444;font-weight:bold;">(-1.80%)</span>
                     </div>
                     <div class="badges">
                         <span class="badge timing">1日前轉陽</span>
@@ -91,7 +91,7 @@
                         <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=NTAP" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>轉陽後回踩幅度偏大兼量太乾，離均線稍遠，宜等企穩再睇。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>第一段升19%爆發力強，淺幅回調即轉陽，唯獨離20MA偏遠要防高位震盪。</div>
                 <div class="chart-box">
                     <div id="tv_NTAP" data-sym="NTAP" class="chart-slot">圖表排隊載入中...</div>
                 </div>
@@ -102,8 +102,8 @@
                     <div>
                         <span class="rank">#3</span>
                         <span class="ticker">OXY</span>
-                        <span class="price">$53.28</span>
-                        <span style="color:#22c55e;font-weight:bold;">(+0.82%)</span>
+                        <span class="price">$53.13</span>
+                        <span style="color:#22c55e;font-weight:bold;">(+0.55%)</span>
                     </div>
                     <div class="badges">
                         <span class="badge timing">今日轉陽 🔥</span>
@@ -114,7 +114,7 @@
                         <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=OXY" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>回吐四分一縮量極靚，貼近均線即刻轉陽，值博率高可以望實。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>8連陽後單陰回吐四分一，今日帶量轉陽貼近20MA，二段突破形態非常靚。</div>
                 <div class="chart-box">
                     <div id="tv_OXY" data-sym="OXY" class="chart-slot">圖表排隊載入中...</div>
                 </div>
@@ -125,8 +125,8 @@
                     <div>
                         <span class="rank">#4</span>
                         <span class="ticker">PLTR</span>
-                        <span class="price">$210.0</span>
-                        <span style="color:#ef4444;font-weight:bold;">(-1.37%)</span>
+                        <span class="price">$210.54</span>
+                        <span style="color:#ef4444;font-weight:bold;">(-1.12%)</span>
                     </div>
                     <div class="badges">
                         <span class="badge timing">2日前轉陽</span>
@@ -137,7 +137,7 @@
                         <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=PLTR" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>轉陽兩日走勢有啲拉鋸，離月線偏遠，追入風險大建議等拉回。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>首段升幅強勁，健康縮量回調後已轉陽兩日，目前離均線稍遠宜等拉回。</div>
                 <div class="chart-box">
                     <div id="tv_PLTR" data-sym="PLTR" class="chart-slot">圖表排隊載入中...</div>
                 </div>
@@ -148,8 +148,8 @@
                     <div>
                         <span class="rank">#5</span>
                         <span class="ticker">DDOG</span>
-                        <span class="price">$200.9</span>
-                        <span style="color:#ef4444;font-weight:bold;">(-0.76%)</span>
+                        <span class="price">$200.73</span>
+                        <span style="color:#ef4444;font-weight:bold;">(-0.84%)</span>
                     </div>
                     <div class="badges">
                         <span class="badge timing">2日前轉陽</span>
@@ -160,7 +160,7 @@
                         <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=DDOG" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>回調深兼唞咗四日，轉陽後動力未見突出，暫時只宜保持觀望。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>5連陽大升兩成，回調4陰吐咗四成幾略深，轉陽後要睇能否站穩前高。</div>
                 <div class="chart-box">
                     <div id="tv_DDOG" data-sym="DDOG" class="chart-slot">圖表排隊載入中...</div>
                 </div>
@@ -171,8 +171,8 @@
                     <div>
                         <span class="rank">#6</span>
                         <span class="ticker">FANG</span>
-                        <span class="price">$175.2</span>
-                        <span style="color:#22c55e;font-weight:bold;">(+0.29%)</span>
+                        <span class="price">$174.43</span>
+                        <span style="color:#ef4444;font-weight:bold;">(-0.15%)</span>
                     </div>
                     <div class="badges">
                         <span class="badge timing">今日轉陽 🔥</span>
@@ -183,7 +183,7 @@
                         <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=FANG" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>貼近二十天線縮量轉陽，防守位好清晰，勝在穩陣值得留意。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>第一段升幅較窄，但單陰洗盤乾淨，今日貼住20MA轉陽，風險低值得留心。</div>
                 <div class="chart-box">
                     <div id="tv_FANG" data-sym="FANG" class="chart-slot">圖表排隊載入中...</div>
                 </div>
@@ -194,8 +194,8 @@
                     <div>
                         <span class="rank">#7</span>
                         <span class="ticker">CHRW</span>
-                        <span class="price">$150.51</span>
-                        <span style="color:#22c55e;font-weight:bold;">(+3.50%)</span>
+                        <span class="price">$150.23</span>
+                        <span style="color:#22c55e;font-weight:bold;">(+3.31%)</span>
                     </div>
                     <div class="badges">
                         <span class="badge timing">今日轉陽 🔥</span>
@@ -206,7 +206,7 @@
                         <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=CHRW" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>唞一轉即現大陽燭彈起，二段起動力道強勁，形態靚可以跟。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>8連陽後一陰縮量洗盤，今日大陽線轉陽兼大漲，二段攻勢起動值盯實。</div>
                 <div class="chart-box">
                     <div id="tv_CHRW" data-sym="CHRW" class="chart-slot">圖表排隊載入中...</div>
                 </div>
@@ -217,8 +217,8 @@
                     <div>
                         <span class="rank">#8</span>
                         <span class="ticker">AKAM</span>
-                        <span class="price">$122.33</span>
-                        <span style="color:#ef4444;font-weight:bold;">(-2.39%)</span>
+                        <span class="price">$122.62</span>
+                        <span style="color:#ef4444;font-weight:bold;">(-2.15%)</span>
                     </div>
                     <div class="badges">
                         <span class="badge timing">2日前轉陽</span>
@@ -229,7 +229,7 @@
                         <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=AKAM" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>轉陽後無以為繼今日腳軟，成交薄弱兼偏離均線，小心假突破。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>單陰回吐三成極極縮量，轉陽兩日後略為回吐，位處高位守住均線先再算。</div>
                 <div class="chart-box">
                     <div id="tv_AKAM" data-sym="AKAM" class="chart-slot">圖表排隊載入中...</div>
                 </div>
@@ -239,9 +239,32 @@
                 <div class="card-header">
                     <div>
                         <span class="rank">#9</span>
+                        <span class="ticker">LHX</span>
+                        <span class="price">$273.5</span>
+                        <span style="color:#ef4444;font-weight:bold;">(-0.87%)</span>
+                    </div>
+                    <div class="badges">
+                        <span class="badge timing">1日前轉陽</span>
+                        <span class="badge">第一段: 6連陽 (+7.7%)</span>
+                        <span class="badge">回調: 1陰 (縮量唞氣 ✅)</span>
+                        <span class="badge score">評分 36.9</span>
+                        <button class="btn-sm" onclick="renderOneChart('LHX', true)">🔄 重載圖表</button>
+                        <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=LHX" target="_blank" rel="noopener">TradingView ↗</a>
+                    </div>
+                </div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>6連陽後單陰健康回吐，昨日轉陽近20MA，防守位好清晰，值得細心盯緊。</div>
+                <div class="chart-box">
+                    <div id="tv_LHX" data-sym="LHX" class="chart-slot">圖表排隊載入中...</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="rank">#10</span>
                         <span class="ticker">MDB</span>
-                        <span class="price">$280.74</span>
-                        <span style="color:#ef4444;font-weight:bold;">(-1.62%)</span>
+                        <span class="price">$281.72</span>
+                        <span style="color:#ef4444;font-weight:bold;">(-1.28%)</span>
                     </div>
                     <div class="badges">
                         <span class="badge timing">2日前轉陽</span>
@@ -252,7 +275,7 @@
                         <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=MDB" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>回吐近半幅度較深，轉陽兩日未見買盤跟進，勢頭弱唔好急住買。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>回調單陰深吐近半，好在成交極極縮量，兩日前轉陽但動能一般要小心。</div>
                 <div class="chart-box">
                     <div id="tv_MDB" data-sym="MDB" class="chart-slot">圖表排隊載入中...</div>
                 </div>
@@ -261,10 +284,10 @@
             <div class="card">
                 <div class="card-header">
                     <div>
-                        <span class="rank">#10</span>
+                        <span class="rank">#11</span>
                         <span class="ticker">ABT</span>
-                        <span class="price">$110.24</span>
-                        <span style="color:#ef4444;font-weight:bold;">(-1.08%)</span>
+                        <span class="price">$110.01</span>
+                        <span style="color:#ef4444;font-weight:bold;">(-1.28%)</span>
                     </div>
                     <div class="badges">
                         <span class="badge timing">1日前轉陽</span>
@@ -275,17 +298,17 @@
                         <a class="btn-sm" href="https://www.tradingview.com/chart/?symbol=ABT" target="_blank" rel="noopener">TradingView ↗</a>
                     </div>
                 </div>
-                <div class="ai-comment">🤖 <b>AI 點評：</b>首段升幅偏弱且轉陽後回軟，動力不足波幅窄，吸引力相對一般。</div>
+                <div class="ai-comment">🤖 <b>AI 點評：</b>第一段升幅偏弱僅5%，單陰回吐後轉陽，形態平平無奇，防守位睇20MA。</div>
                 <div class="chart-box">
                     <div id="tv_ABT" data-sym="ABT" class="chart-slot">圖表排隊載入中...</div>
                 </div>
             </div>
             
     <script>
-    const chartSymbols = ["TSLA", "NTAP", "OXY", "PLTR", "DDOG", "FANG", "CHRW", "AKAM", "MDB", "ABT"];
-    const tvAllCsv = "TSLA,NTAP,OXY,PLTR,DDOG,FANG,CHRW,AKAM,MDB,ABT";
+    const chartSymbols = ["TSLA", "NTAP", "OXY", "PLTR", "DDOG", "FANG", "CHRW", "AKAM", "LHX", "MDB", "ABT"];
+    const tvAllCsv = "TSLA,NTAP,OXY,PLTR,DDOG,FANG,CHRW,AKAM,LHX,MDB,ABT";
     const tvTodayCsv = "TSLA,OXY,FANG,CHRW";
-    const tvTxtContent = "###今日轉陽,TSLA,OXY,FANG,CHRW,###近2日轉陽,NTAP,PLTR,DDOG,AKAM,MDB,ABT";
+    const tvTxtContent = "###今日轉陽,TSLA,OXY,FANG,CHRW,###近2日轉陽,NTAP,PLTR,DDOG,AKAM,LHX,MDB,ABT";
     const tvFileName = "TV_HA_Scan_20270101.txt";
     const loadedCharts = new Set();
     const queue = [];
